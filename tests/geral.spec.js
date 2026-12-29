@@ -95,3 +95,72 @@ test.describe('Geral', () => {
         expect(externos).toEqual([]);
     });
 });
+
+// A linha do cursor fica no meio da área de texto ao digitar ou usar o teclado, e parada nos cliques.
+test.describe('Máquina de escrever', () => {
+    const linhas = Array.from({ length: 200 }, (_, indice) => `linha ${indice + 1}`).join('\n');
+
+    // Distância, em pixels, entre a linha do cursor e o meio do editor (positivo = abaixo do meio).
+    const desvio = (page) => page.evaluate(() => {
+        const posicao = window.editor.getScrolledVisiblePosition(window.editor.getPosition());
+        return posicao.top + posicao.height / 2 - window.editor.getLayoutInfo().height / 2;
+    });
+    const noMeio = (page) => expect.poll(async () => Math.abs(await desvio(page))).toBeLessThan(20);
+
+    async function preparar(page, linha) {
+        await abrirEditor(page);
+        await page.evaluate(([texto, numero]) => {
+            window.editor.setValue(texto);
+            window.editor.setPosition({ lineNumber: numero, column: 1 });
+            window.editor.revealLineInCenter(numero);
+            window.editor.focus();
+        }, [linhas, linha]);
+    }
+
+    test('digitar e usar Enter mantém a linha no meio, inclusive no fim do documento', async ({ page }) => {
+        await preparar(page, 200);
+        await page.keyboard.press('Control+End');
+        await noMeio(page);
+        for (let indice = 0; indice < 5; indice += 1) {
+            await page.keyboard.press('Enter');
+            await page.keyboard.type('texto novo');
+            await noMeio(page);
+        }
+    });
+
+    test('setas e Page Down mantêm a linha no meio', async ({ page }) => {
+        await preparar(page, 80);
+        for (const tecla of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp']) {
+            await page.keyboard.press(tecla);
+            await noMeio(page);
+        }
+    });
+
+    test('linha longa quebrada em várias: a parte onde se digita fica no meio', async ({ page }) => {
+        await preparar(page, 100);
+        await page.evaluate(() => window.editor.executeEdits('teste', [{ range: new window.monaco.Range(100, 1, 100, 1), text: 'palavra '.repeat(300) }]));
+        await page.keyboard.press('End');
+        await page.keyboard.type('x');
+        await noMeio(page);
+    });
+
+    test('no começo do documento o texto não rola', async ({ page }) => {
+        await preparar(page, 1);
+        await page.keyboard.press('Control+Home');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.type('x');
+        expect(await page.evaluate(() => window.editor.getScrollTop())).toBe(0);
+    });
+
+    test('clicar não rola o texto; digitar em seguida centraliza', async ({ page }) => {
+        await preparar(page, 100);
+        const antes = await page.evaluate(() => window.editor.getScrollTop());
+        const caixa = await page.locator('#container').boundingBox();
+        await page.mouse.click(caixa.x + 200, caixa.y + caixa.height * 0.85);
+        await page.waitForTimeout(200);
+        expect(await page.evaluate(() => window.editor.getScrollTop())).toBe(antes);
+        expect(await desvio(page)).toBeGreaterThan(100);
+        await page.keyboard.type('x');
+        await noMeio(page);
+    });
+});

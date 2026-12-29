@@ -646,3 +646,72 @@ test.describe('Modo Visual: o texto não se mexe', () => {
         expect(caixaCursor.y).toBeLessThan(caixaParagrafo.y + caixaParagrafo.height);
     });
 });
+
+test.describe('Modo Visual: máquina de escrever', () => {
+    const paragrafos = Array.from({ length: 60 }, (_, indice) => `Parágrafo ${indice + 1}.`).join('\n\n') + '\n';
+
+    // Distância, em pixels, entre o cursor e o meio da página (positivo = abaixo do meio).
+    const desvio = (page) => page.evaluate(() => {
+        const visual = document.getElementById('editor-visual');
+        const selecao = window.getSelection();
+        const no = selecao.focusNode;
+        const trecho = document.createRange();
+        trecho.setStart(no, selecao.focusOffset);
+        const caixa = trecho.getClientRects()[0] || (no instanceof Element ? no : no.parentElement).getBoundingClientRect();
+        return (caixa.top + caixa.bottom) / 2 - visual.getBoundingClientRect().top - visual.clientHeight / 2;
+    });
+    const noMeio = (page) => expect.poll(async () => Math.abs(await desvio(page))).toBeLessThan(20);
+    const rolagem = (page) => page.evaluate(() => document.getElementById('editor-visual').scrollTop);
+
+    test('digitar e usar Enter no fim do documento mantém a linha no meio', async ({ page }) => {
+        const erros = await abrirVisual(page, paragrafos);
+        await irParaFimDoParagrafo(page, 'Parágrafo 60.');
+        for (let indice = 0; indice < 4; indice += 1) {
+            await page.keyboard.press('Enter');
+            await page.keyboard.type('texto novo');
+            await noMeio(page);
+        }
+        expect(erros).toEqual([]);
+    });
+
+    test('setas mantêm a linha no meio', async ({ page }) => {
+        await abrirVisual(page, paragrafos);
+        await irParaFimDoParagrafo(page, 'Parágrafo 30.');
+        for (const tecla of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp']) {
+            await page.keyboard.press(tecla);
+            await noMeio(page);
+        }
+    });
+
+    test('clicar não rola o texto; digitar em seguida centraliza', async ({ page }) => {
+        await abrirVisual(page, paragrafos);
+        await irParaFimDoParagrafo(page, 'Parágrafo 30.');
+        await page.keyboard.type('x');
+        await noMeio(page);
+        const antes = await rolagem(page);
+        const caixa = await page.locator('#editor-visual').boundingBox();
+        await page.mouse.click(caixa.x + caixa.width / 2, caixa.y + caixa.height * 0.85);
+        await page.waitForTimeout(300);
+        expect(await rolagem(page)).toBe(antes);
+        expect(await desvio(page)).toBeGreaterThan(100);
+        await page.keyboard.type('x');
+        await noMeio(page);
+    });
+
+    test('dentro de um bloco de código a linha também fica no meio', async ({ page }) => {
+        const codigo = Array.from({ length: 60 }, (_, indice) => `linha${indice + 1};`).join('\n');
+        await abrirVisual(page, 'antes\n\n```js\n' + codigo + '\n```\n\ndepois\n');
+        // O CodeMirror só desenha as linhas perto da tela: primeiro rola até lá.
+        await page.locator('#editor-visual .cm-line').first().waitFor();
+        await page.evaluate(() => { document.getElementById('editor-visual').scrollTop = 700; });
+        await page.locator('#editor-visual .cm-line', { hasText: 'linha40;' }).click();
+        await page.keyboard.press('End');
+        await page.keyboard.type('x');
+        await noMeio(page);
+        for (const tecla of ['Enter', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowUp']) {
+            await page.keyboard.press(tecla);
+            await page.waitForTimeout(100);
+            await noMeio(page);
+        }
+    });
+});

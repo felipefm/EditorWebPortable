@@ -1096,7 +1096,7 @@
                             return [...plugins, { plugin: corrigirImagensSemTitulo, options: undefined }];
                         });
                         ctx.update(milkdown.core.prosePluginsCtx, function (plugins) {
-                            return [...plugins, criarPluginEnvolverSelecao(milkdown), criarPluginFecharPares(milkdown)];
+                            return [...plugins, criarPluginEnvolverSelecao(milkdown), criarPluginFecharPares(milkdown), criarPluginCentralizarVisual(milkdown)];
                         });
                     });
                     crepe.on(function (ouvinte) {
@@ -1540,6 +1540,60 @@
                             return true;
                         }
                     }
+                });
+            }
+
+            // Máquina de escrever no modo Visual: a linha do cursor fica no meio da área de texto, como a opção
+            // cursorSurroundingLines faz no Monaco. No começo do documento não há o que rolar, então a linha
+            // desce até o meio e dali em diante o texto é que sobe.
+            function centralizarNoVisual(topo, base) {
+                const caixa = editorVisual.getBoundingClientRect();
+                const desvio = (topo + base) / 2 - (caixa.top + editorVisual.clientHeight / 2);
+                if (Math.abs(desvio) > 1) {
+                    editorVisual.scrollTop += desvio;
+                }
+            }
+
+            // O ProseMirror só pede para mostrar o cursor ao digitar ou usar o teclado, nunca num clique.
+            function criarPluginCentralizarVisual(milkdown) {
+                return new milkdown.estado.Plugin({
+                    props: {
+                        handleScrollToSelection: function (visao) {
+                            const selecao = visao.state.selection;
+                            if (selecao instanceof milkdown.estado.TextSelection && !selecao.$head.parent.type.spec.code) {
+                                const cursor = visao.coordsAtPos(selecao.head);
+                                centralizarNoVisual(cursor.top, cursor.bottom);
+                            }
+                            // A rolagem padrão continua, para o que for mais largo que a página.
+                            return false;
+                        }
+                    }
+                });
+            }
+
+            // Os blocos de código do Visual são editores CodeMirror, que rolam a página por conta própria.
+            function centralizarCodigoNoVisual(evento) {
+                if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'a') {
+                    return;
+                }
+                const selecao = window.getSelection();
+                const noAntes = selecao.focusNode;
+                const posicaoAntes = selecao.focusOffset;
+                // Dois quadros: o CodeMirror atualiza a tela e faz a rolagem dele no primeiro.
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        const no = selecao.focusNode;
+                        const elemento = no instanceof Element ? no : no && no.parentElement;
+                        const linha = elemento && elemento.closest('#editor-visual .cm-line');
+                        if (!linha || (no === noAntes && selecao.focusOffset === posicaoAntes)) {
+                            return;
+                        }
+                        const trecho = document.createRange();
+                        trecho.setStart(no, selecao.focusOffset);
+                        // Numa linha vazia o trecho não tem retângulo; vale a linha inteira.
+                        const caixa = trecho.getClientRects()[0] || linha.getBoundingClientRect();
+                        centralizarNoVisual(caixa.top, caixa.bottom);
+                    });
                 });
             }
 
@@ -5393,6 +5447,9 @@
                     fontSize: 14,
                     tabSize: 2,
                     wordWrap: 'on',
+                    // Máquina de escrever: um valor maior que a tela faz o Monaco manter a linha do cursor no
+                    // meio ao digitar ou usar o teclado. Cliques e seleções com o mouse não rolam o texto.
+                    cursorSurroundingLines: 9999,
                     padding: { top: 12, bottom: 12 }
                 });
                 const opcoesEditorJson = {
@@ -5535,6 +5592,7 @@
                 });
                 window.addEventListener('keydown', tratarAtalhosGerais, true);
                 editorVisual.addEventListener('keydown', tratarAtalhosDoVisual, true);
+                editorVisual.addEventListener('keydown', centralizarCodigoNoVisual, true);
                 // A alça do Milkdown inteira (inclusive o +) pode ser arrastada e leva o parágrafo junto.
                 // O + continua abrindo o menu de blocos; só o arrasto é bloqueado.
                 editorVisual.addEventListener('dragstart', function (evento) {

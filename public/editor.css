@@ -222,7 +222,8 @@ kbd { display: inline-block; min-width: 22px; padding: 2px 5px; border: 1px soli
 }
 /* O tema pinta o cursor com a cor das bordas, quase invisível no fundo escuro. */
 #editor-visual .milkdown .ProseMirror-focused { --prosemirror-virtual-cursor-color: var(--texto); }
-#editor-visual .milkdown .ProseMirror { max-width: 760px; margin: 0 auto; padding: 28px 36px 120px; font-size: 15px; line-height: 1.65; }
+/* A sobra de meia tela no fim deixa a última linha subir até o meio (máquina de escrever). */
+#editor-visual .milkdown .ProseMirror { max-width: 760px; margin: 0 auto; padding: 28px 36px max(120px, 50vh); font-size: 15px; line-height: 1.65; }
 #editor-visual .milkdown .ProseMirror h1, #editor-visual .milkdown .ProseMirror h2, #editor-visual .milkdown .ProseMirror h3 { color: #ffffff; font-weight: 600; line-height: 1.25; }
 #editor-visual .milkdown .ProseMirror h1 { font-size: 26px; }
 #editor-visual .milkdown .ProseMirror h2 { font-size: 20px; }
@@ -388,7 +389,7 @@ kbd { display: inline-block; min-width: 22px; padding: 2px 5px; border: 1px soli
 @media (max-width: 640px) {
     #topo { gap: 6px; padding: 0 6px; }
     #marca strong, #topo > .divisor, #abrir-paleta, .rotulo { display: none; }
-    #editor-visual .milkdown .ProseMirror { padding: 20px 18px 96px; }
+    #editor-visual .milkdown .ProseMirror { padding: 20px 18px max(96px, 50vh); }
     #alternar-mapa { display: none; }
     /* O celular não abre pastas do computador; o painel só existe com a pasta do servidor (homelab).
        Ele abre por cima do editor, na largura da tela, acima da barra de ferramentas (53 px). */

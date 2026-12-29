@@ -21,15 +21,15 @@ Este documento explica como os testes do Editor Portable funcionam, como rodá-l
 
 Os testes usam o [Playwright](https://playwright.dev). Cada teste abre o editor num navegador de verdade (o Microsoft Edge instalado no Windows), clica, digita e confere o resultado na tela, do mesmo jeito que uma pessoa faria.
 
-São **417 testes** em **14 áreas**, um arquivo por área. Eles rodam em dois navegadores: o **Microsoft Edge** (projeto `desktop`) e o **Firefox** (projeto `firefox`, o mesmo motor do Zen Browser e do LibreWolf). Os testes de celular rodam só no Edge; os da API do servidor homelab também, porque não dependem do navegador. Ao todo são cerca de 800 execuções, e a suíte completa leva uns 8 minutos num computador de mesa.
+São **426 testes** em **14 áreas**, um arquivo por área. Eles rodam em dois navegadores: o **Microsoft Edge** (projeto `desktop`) e o **Firefox** (projeto `firefox`, o mesmo motor do Zen Browser e do LibreWolf). Os testes de celular rodam só no Edge; os da API do servidor homelab também, porque não dependem do navegador. Ao todo são cerca de 800 execuções, e a suíte completa leva uns 8 minutos num computador de mesa.
 
 | Área | Arquivo | Testes | O que cobre |
 | --- | --- | --- | --- |
-| geral | `geral.spec.js` | 8 | Carregamento sem erros, abrir direto do disco sem internet, barra lateral, paleta de comandos, rodapé, versão |
+| geral | `geral.spec.js` | 13 | Carregamento sem erros, abrir direto do disco sem internet, barra lateral, paleta de comandos, rodapé, versão, máquina de escrever |
 | abas | `abas.spec.js` | 15 | Criar, trocar e fechar abas, indicador de não salvo, diálogo de confirmação, troca de linguagem, rolar a barra com a roda do mouse, menu do botão direito |
 | arquivos | `arquivos.spec.js` | 19 | Abrir, salvar, salvar como, detecção de linguagem, modo "Baixar" dos navegadores sem gravação direta |
 | markdown | `markdown.spec.js` | 58 | Barra e **todos os atalhos** de formatação, envolver a seleção com aspas e parênteses, linha horizontal, preview, segurança do preview, modos de visualização |
-| visual | `visual.spec.js` | 90 | Modo Visual (Milkdown): edição formatada, texto parado ao clicar e selecionar, **todos os atalhos**, cursor pronto para digitar, listas no Markdown padrão, fechamento automático de ( [ {, documento novo em Markdown e Visual, linha horizontal visível, envolver a seleção, botão + da margem sem a alça de arrastar, sincronia com o Markdown, preservação do estilo, salvar, abas, falha ao carregar o Milkdown |
+| visual | `visual.spec.js` | 94 | Modo Visual (Milkdown): edição formatada, texto parado ao clicar e selecionar, **todos os atalhos**, cursor pronto para digitar, listas no Markdown padrão, fechamento automático de ( [ {, documento novo em Markdown e Visual, linha horizontal visível, envolver a seleção, botão + da margem sem a alça de arrastar, sincronia com o Markdown, preservação do estilo, salvar, abas, falha ao carregar o Milkdown, máquina de escrever |
 | imagens | `imagens.spec.js` | 23 | Imagens preservadas no modo Visual, diálogo "Inserir imagem" (link e arquivo), item Imagem do menu `/`, redução de tamanho, colar e soltar imagens |
 | mapa | `mapa.spec.js` | 13 | Minimapa do Monaco (Editor e Dividido) e o desenhado no modo Visual: botão Mapa, escolha lembrada, clicar e arrastar para rolar, atualização ao digitar |
 | pastas | `pastas.spec.js` | 86 | Painel de pastas, com a pasta do navegador (Edge) e com a do servidor homelab (Edge e Firefox): abrir pasta, árvore, abrir e salvar arquivos, criar, renomear, mover e excluir, teclado, menu, caminho do arquivo na aba e copiar caminho, permissão, restaurar ao recarregar, largura, aviso no Firefox; no homelab, também senha, documento novo, conflito e lixeira |
@@ -223,7 +223,7 @@ Para desligar: `git config --unset core.hooksPath`. Com ele ligado, `git push --
 
 ## Lista de testes por área
 
-### geral (8)
+### geral (13)
 
 - carrega sem erros e mostra a interface principal
 - abre direto do disco (`file://`), com o Monaco e o modo Visual, sem pedir nada à internet
@@ -233,6 +233,14 @@ Para desligar: `git config --unset core.hooksPath`. Com ele ligado, `git push --
 - rodapé mostra caracteres, cursor, linguagem e quebra de linha
 - rodapé esconde dados do documento no formatador JSON (a versão continua visível)
 - rodapé mostra a versão mais recente do CHANGELOG
+
+Máquina de escrever (linha do cursor no meio, modo Editor):
+
+- digitar e usar Enter mantém a linha no meio, inclusive no fim do documento
+- setas e Page Down mantêm a linha no meio
+- numa linha longa quebrada em várias, a parte onde se digita fica no meio
+- no começo do documento o texto não rola
+- clicar não rola o texto; digitar em seguida centraliza
 
 ### abas (12)
 
@@ -298,7 +306,7 @@ Sem gravação direta (Firefox, Zen, Safari, celular):
 - documento que não é Markdown não mostra preview
 - modo de visualização é lembrado depois de recarregar
 
-### visual (90)
+### visual (94)
 
 - mostra o Markdown formatado e esconde a barra do editor de texto
 - entrar e sair do modo Visual sem editar não altera o texto
@@ -358,6 +366,13 @@ Também:
 - o texto não se mexe ao clicar para digitar, clicar abaixo do último item, selecionar com duplo clique, arrastando o mouse, com Shift e as setas ou com Ctrl+A, nem ao clicar em vários lugares e sair (7 testes)
 - o cursor flutua por cima do texto (não ocupa espaço), tem 2 px e a cor do texto
 - documento que não é Markdown não usa o modo Visual
+
+Máquina de escrever:
+
+- digitar e usar Enter no fim do documento mantém a linha no meio
+- setas mantêm a linha no meio
+- clicar não rola o texto; digitar em seguida centraliza
+- dentro de um bloco de código a linha também fica no meio
 
 ### imagens (23)
 

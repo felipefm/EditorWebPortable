@@ -10,6 +10,10 @@ Numeração: `MAIOR.MENOR.CORREÇÃO`.
 
 As versões de 1.0.0 a 1.6.1 foram reconstruídas em 2026-11-10 a partir do histórico do git.
 
+## 1.9.0 — 2026-12-29
+
+- **Máquina de escrever**: a linha do cursor fica sempre no meio da área de texto ao digitar ou andar com o teclado, nos modos Editor, Dividido e Visual (inclusive nos blocos de código). Não precisa ativar. Clicar ou selecionar com o mouse não rola o texto; ele se centraliza na próxima tecla.
+
 ## 1.8.0 — 2026-11-18
 
 - Com muitas abas abertas, a roda do mouse sobre a barra de abas rola a barra para os lados.

@@ -8,6 +8,7 @@ Editor de texto e código que roda direto no navegador, sem instalação e sem b
 
 - **Editor Monaco** com tema escuro, quebra de linha automática e realce de sintaxe para JavaScript, TypeScript, HTML, CSS, JSON, Markdown e texto puro.
 - **Várias abas**: abra e edite vários arquivos ao mesmo tempo. Cada aba mostra a linguagem, e as que têm alterações não salvas ganham um ponto amarelo. Com muitas abas, a roda do mouse sobre a barra rola para os lados. Passar o mouse numa aba mostra onde o arquivo fica, e o botão direito copia o caminho. Veja [Caminho do arquivo](#caminho-do-arquivo).
+- **Máquina de escrever**: ao digitar ou andar com o teclado, a linha do cursor fica sempre no meio da área de texto, nos modos Editor, Dividido e Visual. Vem sempre ligado. No começo do documento a linha desce até o meio e dali em diante o texto é que sobe; clicar ou selecionar com o mouse não rola o texto.
 - **Minimapa** ao lado da barra de rolagem, como no Sublime Text e no VS Code: uma miniatura do documento onde clicar ou arrastar rola o texto. Funciona nos modos Editor, Dividido e Visual, e o botão **Mapa** no rodapé liga e desliga. Veja [Minimapa](#minimapa).
 - **Painel de pastas** (Edge e Chrome): abra uma pasta do computador e veja os arquivos numa árvore à esquerda, como no VS Code e no Sublime Text. Pela árvore dá para abrir, criar, renomear e excluir arquivos e pastas. Veja [Painel de pastas](#painel-de-pastas).
 - **Versão homelab** (Docker): o mesmo editor num servidor da sua casa, com a pasta de arquivos do servidor no painel de pastas, em qualquer navegador, inclusive o Zen. Veja [Versão homelab](#versão-homelab).
@@ -227,7 +228,7 @@ O navegador pode acrescentar um número ao nome (`notas (1).md`) quando o arquiv
 
 ## Testes automatizados
 
-O projeto tem **417 testes automatizados**, divididos em 14 áreas: geral, atalhos, abas, arquivos, Markdown, modo Visual, imagens, minimapa, pastas, textos rápidos, homelab, JSON, sessão e celular. Eles usam o [Playwright](https://playwright.dev) e abrem o editor num navegador de verdade, clicando, digitando e conferindo o resultado. Rodam no **Microsoft Edge** e no **Firefox** (o motor do Zen Browser): ao todo, cerca de 800 execuções.
+O projeto tem **426 testes automatizados**, divididos em 14 áreas: geral, atalhos, abas, arquivos, Markdown, modo Visual, imagens, minimapa, pastas, textos rápidos, homelab, JSON, sessão e celular. Eles usam o [Playwright](https://playwright.dev) e abrem o editor num navegador de verdade, clicando, digitando e conferindo o resultado. Rodam no **Microsoft Edge** e no **Firefox** (o motor do Zen Browser): ao todo, cerca de 800 execuções.
 
 📖 **Documentação completa: [docs/TESTES.md](docs/TESTES.md).** Explica como funcionam, a lista de todos os testes, como o projeto escolhe o que testar, como escrever testes novos e o que fazer quando algo falha.
 
@@ -318,7 +319,7 @@ Para só regerar o que já está fixado (por exemplo, depois de mudar o `gerar.j
 
 ## Versões
 
-A versão aberta aparece no canto direito do rodapé (por exemplo, `v1.8.0`). O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md), e cada uma tem uma tag no git. Assim dá para conferir se o Cloudflare e o homelab estão iguais.
+A versão aberta aparece no canto direito do rodapé (por exemplo, `v1.9.0`). O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md), e cada uma tem uma tag no git. Assim dá para conferir se o Cloudflare e o homelab estão iguais.
 
 Para lançar uma versão nova:
 
